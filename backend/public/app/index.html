@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>VALOIR ATELIER · Haute Couture AI & Virtual Try-On</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0A0A0B;
+      --surface: #121215;
+      --surface-elevated: #1A1A1F;
+      --gold: #D4AF37;
+      --gold-light: #E6CA65;
+      --gold-glow: rgba(212, 175, 55, 0.15);
+      --gold-border: rgba(212, 175, 55, 0.35);
+      --text: #F9F6F0;
+      --text-muted: #8E8B85;
+      --text-dim: #5A5854;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-light: rgba(255, 255, 255, 0.15);
+      --success: #10B981;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      background-color: #050506;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Device Mockup Shell for Desktop & Native Responsive Mobile */
+    .device-shell {
+      width: 100%;
+      max-width: 430px;
+      height: 932px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 25px 80px rgba(0, 0, 0, 0.8), 0 0 40px rgba(212, 175, 55, 0.1);
+    }
+
+    @media (max-width: 480px) {
+      body { background-color: var(--bg); }
+      .device-shell {
+        max-width: 100%;
+        height: 100vh;
+        border: none;
+        box-shadow: none;
+      }
+    }
+
+    /* Screen Views Container */
+    .screen-view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-bottom: 90px;
+    }
+    .screen-view.active {
+      display: flex;
+    }
+
+    /* Typography */
+    h1, h2, h3, .serif {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      letter-spacing: 1.5px;
+      font-weight: 400;
+    }
+
+    /* Global Header */
+    .app-header {
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10, 10, 11, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .back-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 17px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .header-title h2 {
+      font-size: 16px;
+      letter-spacing: 2px;
+      color: var(--text);
+    }
+    .header-title p {
+      font-size: 10px;
+      color: var(--gold-light);
+      letter-spacing: 1px;
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 76px;
+      background: rgba(7, 7, 8, 0.95);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding-bottom: 8px;
+      z-index: 100;
+    }
+    .nav-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-dim);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-tab.active {
+      color: var(--gold-light);
+    }
+    .nav-tab .tab-icon {
+      font-size: 18px;
+    }
+    .create-tab-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 23px;
+      background: var(--gold);
+      color: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: bold;
+      margin-top: -24px;
+      border: 3px solid var(--bg);
+      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.4);
+      cursor: pointer;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 14px 20px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+    .btn-gold {
+      background: var(--gold);
+      color: #000;
+      box-shadow: 0 4px 12px rgba(212, 175, 55, 0.2);
+    }
+    .btn-gold:hover { background: var(--gold-light); }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold-light); }
+    .btn-secondary {
+      background: var(--surface-elevated);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-light);
+    }
+
+    /* HERO SECTION */
+    .hero-card {
+      height: 440px;
+      margin: 16px;
+      border-radius: 20px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .hero-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(10,10,11,0.1) 0%, rgba(10,10,11,0.85) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 20px;
+    }
+    .hero-badge {
+      display: inline-block;
+      align-self: flex-start;
+      background: var(--gold-glow);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-light);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+    }
+    .hero-title {
+      font-size: 24px;
+      line-height: 30px;
+      margin-bottom: 6px;
+    }
+    .hero-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      line-height: 18px;
+    }
+    .hero-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    /* GRID SECTIONS */
+    .section-pad {
+      padding: 20px;
+    }
+    .section-title {
+      font-size: 16px;
+      letter-spacing: 2px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .section-title a {
+      font-size: 10px;
+      color: var(--gold-light);
+      text-decoration: none;
+      letter-spacing: 1px;
+    }
+    .create-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .create-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .create-box:hover { border-color: var(--gold-border); background: var(--surface-elevated); }
+    .create-icon { font-size: 22px; color: var(--gold-light); margin-bottom: 8px; }
+    .create-label { font-size: 11px; font-weight: 700; letter-spacing: 1px; margin-bottom: 4px; }
+    .create-sub { font-size: 10px; color: var(--text-muted); }
+
+    /* Fashion Cards */
+    .cards-row {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+    .cards-row::-webkit-scrollbar { display: none; }
+    .fashion-card-sm {
+      width: 180px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .fashion-card-sm img { width: 100%; height: 220px; object-fit: cover; }
+    .card-info { padding: 10px; }
+    .card-title { font-size: 12px; font-weight: 600; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-meta { font-size: 10px; color: var(--gold-light); }
+
+    /* Comparison Slider Component */
+    .slider-wrap {
+      width: 100%;
+      height: 480px;
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: #000;
+    }
+    .slider-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .slider-overlay-wrap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 50%;
+      overflow: hidden;
+      border-right: 2px solid var(--gold-light);
+    }
+    .slider-overlay-wrap img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 430px;
+      max-width: 100vw;
+      height: 480px;
+      object-fit: cover;
+    }
+    .slider-drag-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 18px;
+      background: var(--gold);
+      border: 2px solid #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #000;
+      font-size: 10px;
+      font-weight: bold;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.8);
+      cursor: ew-resize;
+    }
+    .slider-badge-left {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(10,10,11,0.7);
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 9px;
+      letter-spacing: 1px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+    }
+    .slider-badge-right {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: var(--gold-glow);
+      color: var(--gold-light);
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 9px;
+      letter-spacing: 1px;
+      font-weight: 700;
+      border: 1px solid var(--gold-border);
+    }
+    .disclaimer-box {
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 10px;
+      color: var(--text-muted);
+      line-height: 15px;
+      text-align: center;
+    }
+
+    /* Customization Studio Layout */
+    .studio-preview {
+      width: 100%;
+      height: 360px;
+      position: relative;
+    }
+    .studio-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .studio-panel {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 16px;
+      gap: 14px;
+      display: flex;
+      flex-direction: column;
+    }
+    .tab-chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+    .tab-chips::-webkit-scrollbar { display: none; }
+    .tchip {
+      padding: 6px 14px;
+      border-radius: 14px;
+      background: var(--surface-elevated);
+      font-size: 10px;
+      color: var(--text-muted);
+      cursor: pointer;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .tchip.active {
+      background: var(--gold-glow);
+      color: var(--gold-light);
+      border-color: var(--gold-border);
+    }
+    .options-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+    .options-row::-webkit-scrollbar { display: none; }
+    .opt-chip {
+      padding: 8px 16px;
+      border-radius: 8px;
+      background: var(--surface-elevated);
+      font-size: 11px;
+      color: var(--text);
+      cursor: pointer;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .opt-chip.active {
+      background: var(--gold-glow);
+      color: var(--gold-light);
+      border-color: var(--gold);
+      font-weight: 600;
+    }
+
+    /* Color Swatches */
+    .swatches-row {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+    .swatches-row::-webkit-scrollbar { display: none; }
+    .swatch-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .swatch-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 18px;
+      border: 2px solid var(--border-light);
+    }
+    .swatch-circle.active {
+      border-color: var(--gold);
+      transform: scale(1.1);
+    }
+    .swatch-name { font-size: 9px; color: var(--text-muted); }
+
+    /* Multi-stage Progress Box */
+    .stages-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin: 20px;
+    }
+    .stage-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .stage-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 10px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+    .stage-dot.done {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--success);
+      color: var(--success);
+    }
+    .stage-dot.current {
+      border-color: var(--gold);
+      background: var(--gold-glow);
+      color: var(--gold);
+    }
+    .stage-text { font-size: 12px; color: var(--text-muted); }
+    .stage-text.current { color: var(--gold-light); font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <div class="device-shell">
+
+    <!-- TOP HEADER -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="back-btn" id="global-back-btn" onclick="goBack()" style="display:none;">←</div>
+        <div class="header-title">
+          <h2 id="header-brand-name">VALOIR ATELIER</h2>
+          <p id="header-subtitle">HAUTE COUTURE IN SILICO</p>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span id="header-credits-pill" style="font-size:10px; color:var(--gold-light); background:var(--gold-glow); padding:4px 8px; border-radius:12px; border:1px solid var(--gold-border);">45 CR</span>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: HOME -->
+    <main id="screen-home" class="screen-view active">
+      <div class="hero-card">
+        <img src="/assets/hero.jpg" class="hero-img" alt="Editorial Hero" />
+        <div class="hero-overlay">
+          <div class="hero-badge">VALOIR ATELIER · 2026</div>
+          <h1 class="hero-title serif">Create Your Style.<br>Wear Your Imagination.</h1>
+          <p class="hero-subtitle">Design unique outfits with AI and see them on you.</p>
+          <div class="hero-btns">
+            <button class="btn btn-gold" style="flex:1;" onclick="openTab('create')">✦ CREATE WITH AI</button>
+            <button class="btn btn-secondary" style="flex:0.8;" onclick="openTab('tryon')">TRY ON</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-pad">
+        <div class="section-title">
+          <span>WHAT DO YOU WANT TO CREATE?</span>
+        </div>
+        <div class="create-grid">
+          <div class="create-box" onclick="openTab('create')">
+            <div class="create-icon">✦</div>
+            <div class="create-label">TEXT TO DESIGN</div>
+            <div class="create-sub">Describe your dream silhouette</div>
+          </div>
+          <div class="create-box" onclick="openSubScreen('image-to-design')">
+            <div class="create-icon">📷</div>
+            <div class="create-label">IMAGE TO DESIGN</div>
+            <div class="create-sub">Inspiration breakdown</div>
+          </div>
+          <div class="create-box" onclick="openSubScreen('fabric-to-design')">
+            <div class="create-icon">🧵</div>
+            <div class="create-label">FABRIC TO DESIGN</div>
+            <div class="create-sub">Textile swatch rendering</div>
+          </div>
+          <div class="create-box" onclick="openTab('tryon')">
+            <div class="create-icon">◈</div>
+            <div class="create-label">VIRTUAL TRY-ON</div>
+            <div class="create-sub">Neural fitting on your photo</div>
+          </div>
+        </div>
+
+        <div class="section-title">
+          <span>TRENDING NOW</span>
+          <a href="#" onclick="openTab('explore'); return false;">EXPLORE ALL →</a>
+        </div>
+        <div class="cards-row" id="home-trending-row"></div>
+
+        <div style="margin-top:24px; padding:18px; background:var(--surface); border:1px solid var(--gold-border); border-radius:14px; cursor:pointer;" onclick="openSubScreen('stylist')">
+          <div style="font-size:9px; color:var(--gold-light); font-weight:bold; letter-spacing:1.5px; margin-bottom:4px;">✦ CONCIERGE COUTURE</div>
+          <div class="serif" style="font-size:18px; color:var(--text); margin-bottom:4px;">YOUR PERSONAL AI STYLIST</div>
+          <div style="font-size:11px; color:var(--text-muted); line-height:16px;">"Ask your personal fashion AI about wedding dress codes, palette pairing, and silhouettes."</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- SCREEN 2: EXPLORE -->
+    <main id="screen-explore" class="screen-view">
+      <div style="padding:16px 20px;">
+        <input type="text" id="explore-search" placeholder="Search styles, outfits, colors..." style="width:100%; padding:12px 16px; border-radius:10px; background:var(--surface); border:1px solid var(--border); color:var(--text); font-size:12px; outline:none;" oninput="filterExplore(this.value)" />
+      </div>
+
+      <div style="display:flex; gap:8px; overflow-x:auto; padding:0 20px 14px 20px;" id="explore-cat-chips">
+        <div class="tchip active" onclick="setExploreCat('All', this)">All</div>
+        <div class="tchip" onclick="setExploreCat('Gowns', this)">Gowns</div>
+        <div class="tchip" onclick="setExploreCat('Dresses', this)">Dresses</div>
+        <div class="tchip" onclick="setExploreCat('Luxury', this)">Luxury</div>
+        <div class="tchip" onclick="setExploreCat('Minimal', this)">Minimal</div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:0 20px;" id="explore-grid"></div>
+    </main>
+
+    <!-- SCREEN 3: CREATE WITH AI -->
+    <main id="screen-create" class="screen-view">
+      <div class="section-pad">
+        <div class="serif" style="font-size:22px; margin-bottom:4px;">CREATE WITH AI</div>
+        <div style="font-size:11px; color:var(--text-muted); margin-bottom:20px;">Parametric Haute Couture Synthesis</div>
+
+        <div style="margin-bottom:18px;">
+          <label style="font-size:10px; font-weight:bold; color:var(--text); letter-spacing:1px; display:block; margin-bottom:6px;">WHAT DO YOU WANT TO WEAR?</label>
+          <textarea id="prompt-input" rows="3" placeholder="Describe your dream outfit... e.g. Minimalist liquid champagne silk column gown with architectural cape drape" style="width:100%; padding:14px; background:var(--surface); border:1px solid var(--border); border-radius:10px; color:var(--text); font-size:13px; outline:none; resize:none;"></textarea>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <label style="font-size:10px; font-weight:bold; color:var(--text-muted); letter-spacing:1px; display:block; margin-bottom:6px;">OCCASION</label>
+          <div class="tab-chips" id="occasion-chips">
+            <div class="tchip active" onclick="selectChip(this, 'occasion', 'wedding')">Wedding</div>
+            <div class="tchip" onclick="selectChip(this, 'occasion', 'party')">Party</div>
+            <div class="tchip" onclick="selectChip(this, 'occasion', 'gala')">Gala</div>
+            <div class="tchip" onclick="selectChip(this, 'occasion', 'festival')">Festival</div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <label style="font-size:10px; font-weight:bold; color:var(--text-muted); letter-spacing:1px; display:block; margin-bottom:6px;">GARMENT TYPE</label>
+          <div class="tab-chips" id="garment-chips">
+            <div class="tchip active" onclick="selectChip(this, 'garment', 'gown')">Gown</div>
+            <div class="tchip" onclick="selectChip(this, 'garment', 'dress')">Dress</div>
+            <div class="tchip" onclick="selectChip(this, 'garment', 'jacket')">Jacket / Blazer</div>
+            <div class="tchip" onclick="selectChip(this, 'garment', 'saree')">Saree</div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <label style="font-size:10px; font-weight:bold; color:var(--text-muted); letter-spacing:1px; display:block; margin-bottom:6px;">MATERIAL</label>
+          <div class="tab-chips" id="fabric-chips">
+            <div class="tchip active" onclick="selectChip(this, 'fabric', 'silk')">Silk Crepe</div>
+            <div class="tchip" onclick="selectChip(this, 'fabric', 'satin')">Duchess Satin</div>
+            <div class="tchip" onclick="selectChip(this, 'fabric', 'velvet')">Silk Velvet</div>
+            <div class="tchip" onclick="selectChip(this, 'fabric', 'organza')">Organza</div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:24px;">
+          <label style="font-size:10px; font-weight:bold; color:var(--text-muted); letter-spacing:1px; display:block; margin-bottom:8px;">COLOR PALETTE</label>
+          <div class="swatches-row">
+            <div class="swatch-item" onclick="selectColor('#0A0A0B', this)"><div class="swatch-circle active" style="background:#0A0A0B;"></div><span class="swatch-name">Noir</span></div>
+            <div class="swatch-item" onclick="selectColor('#F9F6F0', this)"><div class="swatch-circle" style="background:#F9F6F0;"></div><span class="swatch-name">Ivory</span></div>
+            <div class="swatch-item" onclick="selectColor('#064E3B', this)"><div class="swatch-circle" style="background:#064E3B;"></div><span class="swatch-name">Emerald</span></div>
+            <div class="swatch-item" onclick="selectColor('#7F1D1D', this)"><div class="swatch-circle" style="background:#7F1D1D;"></div><span class="swatch-name">Crimson</span></div>
+            <div class="swatch-item" onclick="selectColor('#E6CA65', this)"><div class="swatch-circle" style="background:#E6CA65;"></div><span class="swatch-name">Gold</span></div>
+          </div>
+        </div>
+
+        <button class="btn btn-gold" style="width:100%;" onclick="triggerGenerate()">GENERATE BESPOKE DESIGN (2 CR)</button>
+      </div>
+    </main>
+
+    <!-- SCREEN 4: VIRTUAL TRY-ON (Interactive Before/After Slider) -->
+    <main id="screen-tryon" class="screen-view">
+      <div class="section-pad">
+        <div class="serif" style="font-size:22px; margin-bottom:4px;">TRY IT ON</div>
+        <div style="font-size:11px; color:var(--text-muted); margin-bottom:16px;">Interactive Neural Virtual Try-On</div>
+
+        <!-- Interactive Comparison Slider -->
+        <div class="slider-wrap" id="vton-slider-container">
+          <img src="/assets/tryon_after.jpg" class="slider-img" alt="Virtual Try-On Result" />
+          <div class="slider-overlay-wrap" id="slider-clipper">
+            <img src="/assets/tryon_before.jpg" alt="Original Photo" />
+          </div>
+          <div class="slider-drag-handle" id="slider-handle">◀ ▶</div>
+          <div class="slider-badge-left">ORIGINAL PHOTO</div>
+          <div class="slider-badge-right">AI VIRTUAL TRY-ON</div>
+        </div>
+
+        <div class="disclaimer-box">
+          ✦ AI-generated preview. Results are visual estimates and may not represent exact physical fit.
+        </div>
+
+        <div style="display:flex; gap:10px; margin-top:20px;">
+          <button class="btn btn-gold" style="flex:1;" onclick="openSubScreen('checkout')">ORDER DESIGN</button>
+          <button class="btn btn-secondary" style="flex:1;" onclick="openSubScreen('customize')">CUSTOMIZE</button>
+        </div>
+
+        <div style="margin-top:24px; padding:16px; background:var(--surface); border-radius:12px; border:1px solid var(--border);">
+          <div style="font-size:10px; font-weight:bold; color:var(--gold-light); letter-spacing:1px; margin-bottom:8px;">✦ TRY ANOTHER LOOK ON THIS PHOTO</div>
+          <div class="cards-row" id="tryon-garments-row"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- SCREEN 5: PROFILE HUB -->
+    <main id="screen-profile" class="screen-view">
+      <div class="section-pad">
+        <div style="display:flex; align-items:center; gap:14px; background:var(--surface); padding:16px; border-radius:14px; border:1px solid var(--border); margin-bottom:20px;">
+          <img src="/assets/logo.jpg" style="width:54px; height:54px; border-radius:27px; border:1px solid var(--gold);" />
+          <div>
+            <div style="font-size:9px; color:var(--gold-light); font-weight:bold;">✦ PRO MEMBER</div>
+            <div class="serif" style="font-size:20px;">Aria Vance</div>
+            <div style="font-size:11px; color:var(--text-muted);">aria@valoir.com · 45 Credits</div>
+          </div>
+        </div>
+
+        <div style="background:var(--surface); border-radius:14px; border:1px solid var(--border); overflow:hidden;">
+          <div style="padding:14px 18px; border-bottom:1px solid var(--border); cursor:pointer; display:flex; justify-content:space-between;" onclick="openSubScreen('wardrobe')">
+            <span>My Digital Wardrobe</span> <span style="color:var(--gold-light);">›</span>
+          </div>
+          <div style="padding:14px 18px; border-bottom:1px solid var(--border); cursor:pointer; display:flex; justify-content:space-between;" onclick="openSubScreen('avatar')">
+            <span>3D Body Avatar Visualizer</span> <span style="color:var(--gold-light);">›</span>
+          </div>
+          <div style="padding:14px 18px; border-bottom:1px solid var(--border); cursor:pointer; display:flex; justify-content:space-between;" onclick="openSubScreen('measurements')">
+            <span>Bespoke Measurements</span> <span style="color:var(--gold-light);">›</span>
+          </div>
+          <div style="padding:14px 18px; border-bottom:1px solid var(--border); cursor:pointer; display:flex; justify-content:space-between;" onclick="openSubScreen('orders')">
+            <span>Orders & Commissions</span> <span style="color:var(--gold-light);">›</span>
+          </div>
+          <div style="padding:14px 18px; border-bottom:1px solid var(--border); cursor:pointer; display:flex; justify-content:space-between;" onclick="window.open('/admin', '_blank')">
+            <span style="color:var(--gold-light); font-weight:bold;">Enter Atelier Admin Dashboard ↗</span> <span style="color:var(--gold-light);">›</span>
+          </div>
+          <div style="padding:14px 18px; cursor:pointer; display:flex; justify-content:space-between;" onclick="purgePrivacy()">
+            <span style="color:#ef4444;">Purge Photos & Private Data</span> <span style="color:#ef4444;">›</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- SUB-SCREEN: CUSTOMIZATION STUDIO -->
+    <main id="screen-customize" class="screen-view">
+      <div class="studio-preview">
+        <img id="studio-img" src="/assets/concept1.jpg" alt="Studio Preview" />
+      </div>
+      <div class="studio-panel">
+        <div class="tab-chips" id="studio-category-tabs">
+          <div class="tchip active" onclick="switchStudioTab('GARMENT', this)">GARMENT</div>
+          <div class="tchip" onclick="switchStudioTab('NECK', this)">NECK</div>
+          <div class="tchip" onclick="switchStudioTab('SLEEVES', this)">SLEEVES</div>
+          <div class="tchip" onclick="switchStudioTab('LENGTH', this)">LENGTH</div>
+          <div class="tchip" onclick="switchStudioTab('FABRIC', this)">FABRIC</div>
+          <div class="tchip" onclick="switchStudioTab('COLOR', this)">COLOR</div>
+        </div>
+
+        <div class="options-row" id="studio-options-row">
+          <div class="opt-chip active" onclick="setStudioOpt('gown', this)">Gown</div>
+          <div class="opt-chip" onclick="setStudioOpt('dress', this)">Cocktail Dress</div>
+          <div class="opt-chip" onclick="setStudioOpt('jacket', this)">Tuxedo Blazer</div>
+          <div class="opt-chip" onclick="setStudioOpt('saree', this)">Pleated Saree</div>
+        </div>
+
+        <div style="display:flex; gap:10px; margin-top:6px;">
+          <button class="btn btn-gold" style="flex:1;" onclick="triggerRegenerateStudio()">✦ REGENERATE (AI)</button>
+          <button class="btn btn-secondary" style="flex:0.8;" onclick="openSubScreen('checkout')">ORDER LOOK</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- SUB-SCREEN: AI GENERATION IN PROGRESS -->
+    <main id="screen-generation" class="screen-view">
+      <div class="section-pad" style="display:flex; flex-direction:column; justify-content:space-between; height:100%;">
+        <div style="text-align:center; padding-top:40px;">
+          <div style="width:60px; height:60px; border-radius:30px; border:2px solid var(--gold); margin:0 auto 16px auto; display:flex; align-items:center; justify-content:center; font-family:'Cormorant Garamond'; font-size:30px; color:var(--gold);">V</div>
+          <div class="serif" style="font-size:24px; margin-bottom:6px;">CREATING YOUR DESIGN...</div>
+          <div style="font-size:12px; color:var(--text-muted);">Valoir Neural Haute Engine synthesizing bespoke silhouette</div>
+        </div>
+
+        <div class="stages-card">
+          <div class="stage-item" id="stage-1"><div class="stage-dot done">✓</div><div class="stage-text">Understanding your idea</div></div>
+          <div class="stage-item" id="stage-2"><div class="stage-dot done">✓</div><div class="stage-text">Choosing silhouette</div></div>
+          <div class="stage-item" id="stage-3"><div class="stage-dot current">●</div><div class="stage-text current">Designing garment</div></div>
+          <div class="stage-item" id="stage-4"><div class="stage-dot">○</div><div class="stage-text">Applying materials</div></div>
+          <div class="stage-item" id="stage-5"><div class="stage-dot">○</div><div class="stage-text">Rendering fashion look</div></div>
+        </div>
+
+        <div style="text-align:center; color:var(--gold-light); font-size:11px; padding-bottom:40px;">
+          Rendering 4 Haute Couture Concepts in 2048x3072 HD...
+        </div>
+      </div>
+    </main>
+
+    <!-- SUB-SCREEN: RESULTS (4 CONCEPTS) -->
+    <main id="screen-results" class="screen-view">
+      <div class="section-pad">
+        <div class="serif" style="font-size:22px; margin-bottom:4px;">DESIGN READY</div>
+        <div style="font-size:11px; color:var(--text-muted); margin-bottom:16px;">4 Bespoke Concepts Synthesized</div>
+
+        <div class="hero-card" style="margin:0 0 16px 0; height:420px;">
+          <img id="results-active-img" src="/assets/concept1.jpg" class="hero-img" />
+          <div class="hero-overlay">
+            <div class="hero-badge" id="results-badge">CONCEPT #1</div>
+            <h2 class="serif" id="results-title">Minimalist Crepe Column Silhouette</h2>
+            <p style="font-size:11px; color:var(--text-muted);">Silk Crepe · Ivory Tone · Floor Length</p>
+          </div>
+        </div>
+
+        <!-- 4 concept selector thumbnails -->
+        <div style="display:flex; gap:10px; margin-bottom:16px;">
+          <img src="/assets/concept1.jpg" style="width:22%; height:75px; object-fit:cover; border-radius:8px; border:2px solid var(--gold); cursor:pointer;" onclick="selectResultConcept(1, '/assets/concept1.jpg', 'Minimalist Crepe Column Silhouette')" />
+          <img src="/assets/concept2.jpg" style="width:22%; height:75px; object-fit:cover; border-radius:8px; border:1px solid var(--border); cursor:pointer;" onclick="selectResultConcept(2, '/assets/concept2.jpg', 'Structured Tuxedo Blazer Silhouette')" />
+          <img src="/assets/concept3.jpg" style="width:22%; height:75px; object-fit:cover; border-radius:8px; border:1px solid var(--border); cursor:pointer;" onclick="selectResultConcept(3, '/assets/concept3.jpg', 'Liquid Micro-Pleated Drape')" />
+          <img src="/assets/concept4.jpg" style="width:22%; height:75px; object-fit:cover; border-radius:8px; border:1px solid var(--border); cursor:pointer;" onclick="selectResultConcept(4, '/assets/concept4.jpg', 'Imperial Velvet Gala Silhouette')" />
+        </div>
+
+        <div style="display:flex; gap:10px;">
+          <button class="btn btn-gold" style="flex:1;" onclick="openTab('tryon')">TRY ON LOOK</button>
+          <button class="btn btn-secondary" style="flex:1;" onclick="openSubScreen('customize')">CUSTOMIZE</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- SUB-SCREEN: AI STYLIST CHAT -->
+    <main id="screen-stylist" class="screen-view">
+      <div style="flex:1; padding:20px; display:flex; flex-direction:column; gap:14px; overflow-y:auto;" id="chat-stream">
+        <div style="align-self:flex-start; max-width:85%; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px; font-size:12px; line-height:18px;">
+          Bonjour Aria. As your personal stylist at Valoir Atelier, I can curate bespoke silhouettes tailored to your measurements and preferred color palette. How may I assist your style today?
+        </div>
+        <div style="align-self:flex-end; max-width:85%; background:var(--gold-glow); border:1px solid var(--gold-border); border-radius:14px; padding:12px 14px; font-size:12px; line-height:18px;">
+          I have a wedding next week. What should I wear?
+        </div>
+        <div style="align-self:flex-start; max-width:85%; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px; font-size:12px; line-height:18px;">
+          For an upcoming ceremony, an ivory silk column gown or emerald draped wrap gown provides timeless elegance. Based on your style profile, an asymmetric neckline in silk crepe accentuates your shoulders with refined subtlety.
+          <div style="display:flex; gap:8px; margin-top:10px;">
+            <button class="btn btn-secondary" style="padding:6px 10px; font-size:9px;" onclick="openTab('explore')">SHOW LOOKS →</button>
+            <button class="btn btn-secondary" style="padding:6px 10px; font-size:9px;" onclick="openTab('tryon')">TRY ON →</button>
+          </div>
+        </div>
+      </div>
+      <div style="padding:14px; background:var(--surface); border-top:1px solid var(--border); display:flex; gap:10px;">
+        <input type="text" id="stylist-input" placeholder="Ask your personal stylist..." style="flex:1; background:var(--surface-elevated); border:1px solid var(--border); border-radius:18px; padding:10px 14px; color:var(--text); font-size:12px; outline:none;" onkeydown="if(event.key==='Enter') sendStylistMessage()" />
+        <button class="btn btn-gold" style="border-radius:20px; padding:10px 14px;" onclick="sendStylistMessage()">↑</button>
+      </div>
+    </main>
+
+    <!-- SUB-SCREEN: 3D AVATAR -->
+    <main id="screen-avatar" class="screen-view">
+      <div class="section-pad">
+        <div class="serif" style="font-size:22px; margin-bottom:4px;">3D BODY AVATAR</div>
+        <div style="font-size:11px; color:var(--text-muted); margin-bottom:14px;">Interactive 360° Proportions Visualizer</div>
+
+        <div style="height:360px; background:#000; border-radius:14px; border:1px solid var(--border); position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center;">
+          <img src="/assets/tryon_before.jpg" style="height:100%; object-fit:contain;" />
+          <div style="position:absolute; top:12px; left:12px; background:rgba(0,0,0,0.7); padding:4px 10px; border-radius:10px; font-size:9px; color:var(--gold-light);">FRONT VIEW</div>
+        </div>
+
+        <div style="display:flex; gap:8px; margin:14px 0;">
+          <div class="tchip active" style="flex:1; text-align:center;">FRONT</div>
+          <div class="tchip" style="flex:1; text-align:center;">SIDE (45°)</div>
+          <div class="tchip" style="flex:1; text-align:center;">PROFILE</div>
+          <div class="tchip" style="flex:1; text-align:center;">BACK</div>
+        </div>
+
+        <div style="background:var(--surface); padding:16px; border-radius:12px; border:1px solid var(--border);">
+          <div style="font-size:10px; font-weight:bold; color:var(--gold-light); margin-bottom:8px;">BODY METRICS (SYNCED)</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:11px;">
+            <div>HEIGHT: 176 cm</div>
+            <div>BUST: 86 cm</div>
+            <div>WAIST: 66 cm</div>
+            <div>HIP: 92 cm</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- SUB-SCREEN: MEASUREMENTS -->
+    <main id="screen-measurements" class="screen-view">
+      <div class="section-pad">
+        <div class="serif" style="font-size:22px; margin-bottom:4px;">BESPOKE MEASUREMENTS</div>
+        <div style="font-size:11px; color:var(--text-muted); margin-bottom:16px;">Precision Atelier Tailoring Profile</div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px;">
+          <div style="background:var(--surface); padding:12px; border-radius:10px; border:1px solid var(--border);">
+            <label style="font-size:9px; color:var(--text-dim); font-weight:bold;">HEIGHT</label>
+            <div style="font-size:16px; font-weight:bold; color:var(--gold-light);">176 cm</div>
+          </div>
+          <div style="background:var(--surface); padding:12px; border-radius:10px; border:1px solid var(--border);">
+            <label style="font-size:9px; color:var(--text-dim); font-weight:bold;">BUST</label>
+            <div style="font-size:16px; font-weight:bold; color:var(--gold-light);">86 cm</div>
+          </div>
+          <div style="background:var(--surface); padding:12px; border-radius:10px; border:1px solid var(--border);">
+            <label style="font-size:9px; color:var(--text-dim); font-weight:bold;">WAIST</label>
+            <div style="font-size:16px; font-weight:bold; color:var(--gold-light);">66 cm</div>
+          </div>
+          <div style="background:var(--surface); padding:12px; border-radius:10px; border:1px solid var(--border);">
+            <label style="font-size:9px; color:var(--text-dim); font-weight:bold;">HIP</label>
+            <div style="font-size:16px; font-weight:bold; color:var(--gold-light);">92 cm</div>
+          </div>
+        </div>
+
+        <button class="btn btn-gold" style="width:100%;" onclick="alert('Measurements verified.')">SAVE TAILORING PROFILE</button>
+      </div>
+    </main>
+
+    <!-- SUB-SCREEN: CHECKOUT -->
+    <main id="screen-checkout" class="screen-view">
+      <div class="section-pad">
+        <div class="serif" style="font-size:22px; margin-bottom:4px;">COMMISSION ORDER</div>
+        <div style="font-size:11px; color:var(--text-muted); margin-bottom:16px;">Bespoke Haute Couture Atelier Order</div>
+
+        <div style="background:var(--surface); border-radius:12px; border:1px solid var(--border); padding:16px; margin-bottom:14px; display:flex; gap:12px;">
+          <img src="/assets/tryon_after.jpg" style="width:70px; height:90px; object-fit:cover; border-radius:8px;" />
+          <div>
+            <div class="serif" style="font-size:16px;">Emerald Silk Draped Wrap Gown</div>
+            <div style="font-size:11px; color:var(--text-muted);">Bespoke Mulberry Silk · Floor Length</div>
+            <div style="font-size:13px; color:var(--gold-light); font-weight:bold; margin-top:4px;">$1,390 USD</div>
+          </div>
+        </div>
+
+        <button class="btn btn-gold" style="width:100%;" onclick="confirmOrder()">ORDER THIS DESIGN ($1,390)</button>
+      </div>
+    </main>
+
+    <!-- SUB-SCREEN: ORDERS -->
+    <main id="screen-orders" class="screen-view">
+      <div class="section-pad">
+        <div class="serif" style="font-size:22px; margin-bottom:4px;">COMMISSION ORDERS</div>
+        <div style="font-size:11px; color:var(--text-muted); margin-bottom:16px;">Active Atelier Production Pipelines</div>
+
+        <div style="background:var(--surface); border-radius:14px; border:1px solid var(--border); padding:16px; margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+            <span style="font-size:12px; font-weight:bold; color:var(--gold-light);">VL-2026-9824</span>
+            <span style="font-size:9px; background:var(--gold-glow); color:var(--gold-light); padding:2px 8px; border-radius:8px;">PRODUCTION</span>
+          </div>
+          <div style="font-size:12px; margin-bottom:12px;">Emerald Silk Draped Wrap Gown</div>
+          <div style="font-size:10px; color:var(--text-muted); line-height:16px;">
+            ✓ Design Submitted<br>
+            ✓ Design Review Complete<br>
+            ● Silk Hand-Cutting in Paris Atelier<br>
+            ○ Quality Check<br>
+            ○ White-Glove Dispatch
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- SUB-SCREEN: WARDROBE -->
+    <main id="screen-wardrobe" class="screen-view">
+      <div class="section-pad">
+        <div class="serif" style="font-size:22px; margin-bottom:4px;">MY WARDROBE</div>
+        <div style="font-size:11px; color:var(--text-muted); margin-bottom:16px;">Digital Closet & Outfit Combinations</div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;" id="wardrobe-grid"></div>
+      </div>
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+      <div class="nav-tab active" id="tab-home-btn" onclick="openTab('home')">
+        <span class="tab-icon">⌂</span>
+        <span>HOME</span>
+      </div>
+      <div class="nav-tab" id="tab-explore-btn" onclick="openTab('explore')">
+        <span class="tab-icon">☵</span>
+        <span>EXPLORE</span>
+      </div>
+      <div class="nav-tab" onclick="openTab('create')">
+        <div class="create-tab-btn">✦</div>
+        <span style="color:var(--gold-light); font-weight:700;">CREATE</span>
+      </div>
+      <div class="nav-tab" id="tab-tryon-btn" onclick="openTab('tryon')">
+        <span class="tab-icon">◈</span>
+        <span>TRY-ON</span>
+      </div>
+      <div class="nav-tab" id="tab-profile-btn" onclick="openTab('profile')">
+        <span class="tab-icon">◎</span>
+        <span>PROFILE</span>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    const sampleDesigns = [
+      { id: '1', title: 'Minimalist Crepe Column Silhouette', garment: 'Gown', fabric: 'Silk', price: 1850, img: '/assets/concept1.jpg' },
+      { id: '2', title: 'Structured Tuxedo Blazer Silhouette', garment: 'Jacket', fabric: 'Satin', price: 980, img: '/assets/concept2.jpg' },
+      { id: '3', title: 'Liquid Micro-Pleated Drape', garment: 'Dress', fabric: 'Satin', price: 1280, img: '/assets/concept3.jpg' },
+      { id: '4', title: 'Imperial Velvet Gala Silhouette', garment: 'Gown', fabric: 'Velvet', price: 1650, img: '/assets/concept4.jpg' },
+    ];
+
+    let currentScreen = 'home';
+    let prevScreens = [];
+
+    function openTab(tabName) {
+      document.querySelectorAll('.screen-view').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+
+      const target = document.getElementById('screen-' + tabName);
+      if (target) target.classList.add('active');
+
+      const btn = document.getElementById('tab-' + tabName + '-btn');
+      if (btn) btn.classList.add('active');
+
+      document.getElementById('global-back-btn').style.display = 'none';
+      currentScreen = tabName;
+      prevScreens = [];
+    }
+
+    function openSubScreen(name) {
+      prevScreens.push(currentScreen);
+      document.querySelectorAll('.screen-view').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById('screen-' + name);
+      if (target) target.classList.add('active');
+      document.getElementById('global-back-btn').style.display = 'flex';
+      currentScreen = name;
+    }
+
+    function goBack() {
+      if (prevScreens.length > 0) {
+        const prev = prevScreens.pop();
+        document.querySelectorAll('.screen-view').forEach(s => s.classList.remove('active'));
+        const target = document.getElementById('screen-' + prev);
+        if (target) target.classList.add('active');
+        currentScreen = prev;
+        if (prevScreens.length === 0) {
+          document.getElementById('global-back-btn').style.display = 'none';
+        }
+      } else {
+        openTab('home');
+      }
+    }
+
+    // Initialize Grids
+    function initApp() {
+      // Home trending
+      const trendingRow = document.getElementById('home-trending-row');
+      trendingRow.innerHTML = sampleDesigns.map(d => `
+        <div class="fashion-card-sm" onclick="openSubScreen('customize')">
+          <img src="${d.img}" />
+          <div class="card-info">
+            <div class="card-title">${d.title}</div>
+            <div class="card-meta">${d.garment.toUpperCase()} · $${d.price}</div>
+          </div>
+        </div>
+      `).join('');
+
+      // Explore grid
+      const exploreGrid = document.getElementById('explore-grid');
+      exploreGrid.innerHTML = sampleDesigns.map(d => `
+        <div class="fashion-card-sm" style="width:100%;" onclick="openSubScreen('customize')">
+          <img src="${d.img}" style="height:260px;" />
+          <div class="card-info">
+            <div class="card-title">${d.title}</div>
+            <div class="card-meta">${d.garment.toUpperCase()} · $${d.price}</div>
+          </div>
+        </div>
+      `).join('');
+
+      // Try-on row
+      const tryonRow = document.getElementById('tryon-garments-row');
+      tryonRow.innerHTML = sampleDesigns.map(d => `
+        <div class="fashion-card-sm" style="width:120px;" onclick="selectTryonGarment('${d.img}')">
+          <img src="${d.img}" style="height:140px;" />
+          <div class="card-info"><div class="card-title">${d.garment}</div></div>
+        </div>
+      `).join('');
+
+      // Wardrobe grid
+      const wGrid = document.getElementById('wardrobe-grid');
+      wGrid.innerHTML = sampleDesigns.map(d => `
+        <div class="fashion-card-sm" style="width:100%;">
+          <img src="${d.img}" style="height:180px;" />
+          <div class="card-info">
+            <div class="card-title">${d.title}</div>
+            <div class="card-meta">IN WARDROBE</div>
+          </div>
+        </div>
+      `).join('');
+
+      setupSlider();
+    }
+
+    // Comparison Slider Drag Logic
+    function setupSlider() {
+      const container = document.getElementById('vton-slider-container');
+      const clipper = document.getElementById('slider-clipper');
+      const handle = document.getElementById('slider-handle');
+
+      let isDragging = false;
+
+      function updateSlider(x) {
+        const rect = container.getBoundingClientRect();
+        let pos = (x - rect.left) / rect.width;
+        pos = Math.max(0.05, Math.min(0.95, pos));
+        clipper.style.width = (pos * 100) + '%';
+        handle.style.left = (pos * 100) + '%';
+      }
+
+      container.addEventListener('mousedown', (e) => { isDragging = true; updateSlider(e.clientX); });
+      window.addEventListener('mouseup', () => { isDragging = false; });
+      window.addEventListener('mousemove', (e) => { if (isDragging) updateSlider(e.clientX); });
+
+      container.addEventListener('touchstart', (e) => { isDragging = true; updateSlider(e.touches[0].clientX); });
+      window.addEventListener('touchend', () => { isDragging = false; });
+      window.addEventListener('touchmove', (e) => { if (isDragging) updateSlider(e.touches[0].clientX); });
+    }
+
+    function selectChip(el, group, val) {
+      el.parentElement.querySelectorAll('.tchip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    function selectColor(hex, el) {
+      document.querySelectorAll('.swatch-circle').forEach(s => s.classList.remove('active'));
+      el.querySelector('.swatch-circle').classList.add('active');
+    }
+
+    function triggerGenerate() {
+      openSubScreen('generation');
+      setTimeout(() => {
+        openSubScreen('results');
+      }, 2000);
+    }
+
+    function selectResultConcept(idx, img, title) {
+      document.getElementById('results-active-img').src = img;
+      document.getElementById('results-badge').innerText = `CONCEPT #${idx}`;
+      document.getElementById('results-title').innerText = title;
+    }
+
+    function switchStudioTab(tab, el) {
+      el.parentElement.querySelectorAll('.tchip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      const row = document.getElementById('studio-options-row');
+      if (tab === 'NECK') {
+        row.innerHTML = `
+          <div class="opt-chip active" onclick="setStudioOpt('v_neck', this)">V-Neck</div>
+          <div class="opt-chip" onclick="setStudioOpt('high_neck', this)">High Neck</div>
+          <div class="opt-chip" onclick="setStudioOpt('sweetheart', this)">Sweetheart</div>
+          <div class="opt-chip" onclick="setStudioOpt('boat', this)">Boat Neck</div>
+        `;
+      } else if (tab === 'SLEEVES') {
+        row.innerHTML = `
+          <div class="opt-chip active" onclick="setStudioOpt('sleeveless', this)">Sleeveless</div>
+          <div class="opt-chip" onclick="setStudioOpt('full', this)">Full Length</div>
+          <div class="opt-chip" onclick="setStudioOpt('puff', this)">Sculpted Puff</div>
+        `;
+      } else {
+        row.innerHTML = `
+          <div class="opt-chip active" onclick="setStudioOpt('gown', this)">Gown</div>
+          <div class="opt-chip" onclick="setStudioOpt('dress', this)">Cocktail Dress</div>
+          <div class="opt-chip" onclick="setStudioOpt('jacket', this)">Tuxedo Blazer</div>
+        `;
+      }
+    }
+
+    function setStudioOpt(val, el) {
+      el.parentElement.querySelectorAll('.opt-chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      if (val === 'jacket') {
+        document.getElementById('studio-img').src = '/assets/concept2.jpg';
+      } else if (val === 'dress') {
+        document.getElementById('studio-img').src = '/assets/concept3.jpg';
+      } else {
+        document.getElementById('studio-img').src = '/assets/concept1.jpg';
+      }
+    }
+
+    function triggerRegenerateStudio() {
+      openSubScreen('generation');
+      setTimeout(() => {
+        openSubScreen('customize');
+      }, 1500);
+    }
+
+    function confirmOrder() {
+      alert('Committed commission to Valoir Master Tailor. Order #VL-2026-9912 placed.');
+      openSubScreen('orders');
+    }
+
+    function purgePrivacy() {
+      if (confirm('Permanently purge all uploaded portraits, scans, and virtual try-on renders?')) {
+        alert('Privacy Purge Complete. All biometric data erased.');
+      }
+    }
+
+    function sendStylistMessage() {
+      const input = document.getElementById('stylist-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const stream = document.getElementById('chat-stream');
+      const userBubble = document.createElement('div');
+      userBubble.style.cssText = 'align-self:flex-end; max-width:85%; background:var(--gold-glow); border:1px solid var(--gold-border); border-radius:14px; padding:12px 14px; font-size:12px; line-height:18px;';
+      userBubble.innerText = text;
+      stream.appendChild(userBubble);
+      input.value = '';
+
+      setTimeout(() => {
+        const aiBubble = document.createElement('div');
+        aiBubble.style.cssText = 'align-self:flex-start; max-width:85%; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px; font-size:12px; line-height:18px;';
+        aiBubble.innerHTML = `Based on your wardrobe preferences, pairing a structured silhouette with liquid satin textures creates effortless sophistication. Would you like to preview this in virtual try-on?`;
+        stream.appendChild(aiBubble);
+        stream.scrollTop = stream.scrollHeight;
+      }, 800);
+    }
+
+    initApp();
+  </script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-label="Architecture: the Expo mobile app and the admin console call the Express API, which uses MongoDB, local file storage, Replicate, Claude and SMTP">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#D4AF37" fill-opacity=".8"/>
+    </marker>
+    <style>
+      .serif { font-family: Georgia, 'Times New Roman', serif; }
+      .sans  { font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; }
+      .box   { fill: #121215; stroke: #D4AF37; stroke-opacity: .35; stroke-width: 1.5; }
+      .core  { fill: #15140F; stroke: #D4AF37; stroke-opacity: .7; stroke-width: 1.5; }
+      .h     { font-size: 20px; fill: #F9F6F0; }
+      .t     { font-size: 14px; fill: #8E8B85; }
+      .tag   { font-size: 12px; letter-spacing: 2.5px; fill: #E6CA65; }
+      .mod   { fill: #1A1A1F; stroke: #FFFFFF; stroke-opacity: .08; }
+      .modt  { font-size: 14px; fill: #C5C2BA; }
+      .flow  { fill: none; stroke: #D4AF37; stroke-width: 1.8; stroke-dasharray: 7 7; animation: dash 1.4s linear infinite; marker-end: url(#arrow); }
+      .slow  { animation-duration: 2.2s; }
+      @keyframes dash { to { stroke-dashoffset: -28; } }
+      @media (prefers-reduced-motion: reduce) { .flow { animation: none; } }
+    </style>
+  </defs>
+
+  <rect width="1200" height="560" rx="22" fill="#0A0A0B"/>
+  <rect x=".75" y=".75" width="1198.5" height="558.5" rx="21.5" fill="none" stroke="#D4AF37" stroke-opacity=".2" stroke-width="1.5"/>
+
+  <!-- clients -->
+  <rect class="box" x="170" y="34" width="360" height="100" rx="14"/>
+  <text x="196" y="66" class="sans tag">CLIENT</text>
+  <text x="196" y="94" class="serif h">Mobile app</text>
+  <text x="196" y="118" class="sans t">Expo · iOS · Android · Web</text>
+
+  <rect class="box" x="670" y="34" width="360" height="100" rx="14"/>
+  <text x="696" y="66" class="sans tag">ATELIER</text>
+  <text x="696" y="94" class="serif h">Admin console</text>
+  <text x="696" y="118" class="sans t">/admin · orders · clients · AI jobs</text>
+
+  <path class="flow" d="M350 136 V196"/>
+  <path class="flow" d="M850 136 V196"/>
+  <text x="362" y="172" class="sans t">HTTPS + JWT</text>
+  <text x="862" y="172" class="sans t">HTTPS + JWT (admin)</text>
+
+  <!-- backend -->
+  <rect class="core" x="120" y="204" width="960" height="170" rx="16"/>
+  <text x="146" y="236" class="sans tag">BACKEND · EXPRESS · TYPESCRIPT</text>
+  <g class="sans">
+    <rect class="mod" x="146" y="254" width="290" height="96" rx="10"/>
+    <text x="164" y="282" class="modt" fill="#E6CA65" style="fill:#E6CA65">routes/</text>
+    <text x="164" y="306" class="t">auth · design · tryon · stylist</text>
+    <text x="164" y="328" class="t">wardrobe · orders · user · admin</text>
+
+    <rect class="mod" x="455" y="254" width="290" height="96" rx="10"/>
+    <text x="473" y="282" style="fill:#E6CA65" class="modt">middleware/</text>
+    <text x="473" y="306" class="t">JWT + token revocation</text>
+    <text x="473" y="328" class="t">admin guard · zod validation</text>
+
+    <rect class="mod" x="764" y="254" width="290" height="96" rx="10"/>
+    <text x="782" y="282" style="fill:#E6CA65" class="modt">services/</text>
+    <text x="782" y="306" class="t">job queue · AI · pricing</text>
+    <text x="782" y="328" class="t">storage · email</text>
+  </g>
+
+  <!-- downstream -->
+  <path class="flow slow" d="M250 376 V432"/>
+  <path class="flow slow" d="M480 376 V432"/>
+  <path class="flow" d="M720 376 V432"/>
+  <path class="flow" d="M950 376 V432"/>
+
+  <rect class="box" x="140" y="440" width="220" height="90" rx="14"/>
+  <text x="162" y="474" class="serif h">MongoDB</text>
+  <text x="162" y="500" class="sans t">users · designs · jobs</text>
+  <text x="162" y="518" class="sans t">orders · uploads</text>
+
+  <rect class="box" x="380" y="440" width="220" height="90" rx="14"/>
+  <text x="402" y="474" class="serif h">File storage</text>
+  <text x="402" y="500" class="sans t">uploads/ · images only</text>
+  <text x="402" y="518" class="sans t">random 128-bit names</text>
+
+  <rect class="box" x="620" y="440" width="220" height="90" rx="14"/>
+  <text x="642" y="474" class="serif h">Replicate</text>
+  <text x="642" y="500" class="sans t">FLUX image renders</text>
+  <text x="642" y="518" class="sans t">virtual try-on model</text>
+
+  <rect class="box" x="860" y="440" width="220" height="90" rx="14"/>
+  <text x="882" y="474" class="serif h">Claude · SMTP</text>
+  <text x="882" y="500" class="sans t">stylist · vision · concepts</text>
+  <text x="882" y="518" class="sans t">reset codes · order mail</text>
+</svg>

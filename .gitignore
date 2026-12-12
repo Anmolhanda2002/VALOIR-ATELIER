@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.expo/
+web-build/
+venv/
+__pycache__/
+*.pyc
+
+# Local data (embedded database, uploaded and generated images)
+backend/.data/
+backend/uploads/

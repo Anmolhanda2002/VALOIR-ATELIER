@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="How a design is made: brief, concepts by Claude, render with FLUX, quote and save">
+  <defs>
+    <linearGradient id="track" x1="0" x2="1">
+      <stop offset="0" stop-color="#D4AF37" stop-opacity=".15"/>
+      <stop offset=".5" stop-color="#D4AF37" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#D4AF37" stop-opacity=".15"/>
+    </linearGradient>
+    <radialGradient id="pulse">
+      <stop offset="0" stop-color="#FFF3C4"/>
+      <stop offset=".4" stop-color="#E6CA65"/>
+      <stop offset="1" stop-color="#D4AF37" stop-opacity="0"/>
+    </radialGradient>
+    <style>
+      .serif { font-family: Georgia, 'Times New Roman', serif; }
+      .sans  { font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; }
+      .num   { font-size: 13px; letter-spacing: 3px; fill: #8E8B85; }
+      .head  { font-size: 21px; fill: #F9F6F0; }
+      .body  { font-size: 14px; fill: #8E8B85; }
+      .node  { fill: #121215; stroke: #D4AF37; stroke-opacity: .35; stroke-width: 1.5; }
+      .ring  { fill: none; stroke: #E6CA65; stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; animation: ping 6s ease-out infinite; }
+      .icon  { fill: #E6CA65; font-size: 30px; }
+      .lit   { animation: lit 6s ease-in-out infinite; }
+      .d1 { animation-delay: 0s; }  .d2 { animation-delay: 1.5s; } .d3 { animation-delay: 3s; } .d4 { animation-delay: 4.5s; }
+      @keyframes ping { 0% { opacity: .9; transform: scale(.85); } 18% { opacity: 0; transform: scale(1.5); } 100% { opacity: 0; } }
+      @keyframes lit  { 0%, 25%, 100% { stroke-opacity: .35; } 5%, 18% { stroke-opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+    </style>
+  </defs>
+
+  <rect width="1200" height="300" rx="22" fill="#0A0A0B"/>
+  <rect x=".75" y=".75" width="1198.5" height="298.5" rx="21.5" fill="none" stroke="#D4AF37" stroke-opacity=".2" stroke-width="1.5"/>
+
+  <!-- track + travelling pulse -->
+  <path id="path" d="M150 110 H1050" stroke="url(#track)" stroke-width="2" stroke-dasharray="6 8" fill="none"/>
+  <circle r="14" fill="url(#pulse)">
+    <animateMotion dur="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.02;0.78;1" calcMode="linear">
+      <mpath href="#path"/>
+    </animateMotion>
+    <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.04;0.74;0.8;1" dur="6s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- 1 -->
+  <g>
+    <circle class="node lit d1" cx="150" cy="110" r="44"/>
+    <circle class="ring d1" cx="150" cy="110" r="44"/>
+    <text x="150" y="121" text-anchor="middle" class="icon serif">✎</text>
+    <text x="150" y="192" text-anchor="middle" class="sans num">01</text>
+    <text x="150" y="220" text-anchor="middle" class="serif head">Your brief</text>
+    <text x="150" y="245" text-anchor="middle" class="sans body">Text, inspiration photo</text>
+    <text x="150" y="264" text-anchor="middle" class="sans body">or a fabric swatch</text>
+  </g>
+  <!-- 2 -->
+  <g>
+    <circle class="node lit d2" cx="450" cy="110" r="44"/>
+    <circle class="ring d2" cx="450" cy="110" r="44"/>
+    <text x="450" y="121" text-anchor="middle" class="icon serif">✦</text>
+    <text x="450" y="192" text-anchor="middle" class="sans num">02</text>
+    <text x="450" y="220" text-anchor="middle" class="serif head">4 concepts</text>
+    <text x="450" y="245" text-anchor="middle" class="sans body">Claude writes distinct designs</text>
+    <text x="450" y="264" text-anchor="middle" class="sans body">as structured JSON</text>
+  </g>
+  <!-- 3 -->
+  <g>
+    <circle class="node lit d3" cx="750" cy="110" r="44"/>
+    <circle class="ring d3" cx="750" cy="110" r="44"/>
+    <text x="750" y="121" text-anchor="middle" class="icon serif">◐</text>
+    <text x="750" y="192" text-anchor="middle" class="sans num">03</text>
+    <text x="750" y="220" text-anchor="middle" class="serif head">Editorial render</text>
+    <text x="750" y="245" text-anchor="middle" class="sans body">FLUX on Replicate paints</text>
+    <text x="750" y="264" text-anchor="middle" class="sans body">each look as a photo</text>
+  </g>
+  <!-- 4 -->
+  <g>
+    <circle class="node lit d4" cx="1050" cy="110" r="44"/>
+    <circle class="ring d4" cx="1050" cy="110" r="44"/>
+    <text x="1050" y="121" text-anchor="middle" class="icon serif">✂</text>
+    <text x="1050" y="192" text-anchor="middle" class="sans num">04</text>
+    <text x="1050" y="220" text-anchor="middle" class="serif head">Quote &amp; commission</text>
+    <text x="1050" y="245" text-anchor="middle" class="sans body">Priced, saved, ready to</text>
+    <text x="1050" y="264" text-anchor="middle" class="sans body">try on or order</text>
+  </g>
+</svg>

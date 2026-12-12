@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>VALOIR ATELIER · Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <!-- Sign-in -->
+  <main id="login-view" class="login" hidden>
+    <form id="login-form" class="login-card" novalidate>
+      <div class="brand">VALOIR <span>ATELIER</span></div>
+      <h1>Admin sign-in</h1>
+      <label>Email<input id="login-email" type="email" autocomplete="username" required></label>
+      <label>Password<input id="login-password" type="password" autocomplete="current-password" required></label>
+      <p id="login-error" class="error" role="alert"></p>
+      <button type="submit" class="btn primary" id="login-submit">Sign in</button>
+      <p class="hint">Admin accounts are set with ADMIN_EMAIL / ADMIN_PASSWORD in backend/.env.</p>
+    </form>
+  </main>
+
+  <!-- Console -->
+  <div id="app-view" class="shell" hidden>
+    <aside class="sidebar">
+      <div class="brand">VALOIR <span>ATELIER</span></div>
+      <nav>
+        <button class="nav active" data-view="overview">Overview</button>
+        <button class="nav" data-view="orders">Orders</button>
+        <button class="nav" data-view="users">Clients</button>
+        <button class="nav" data-view="jobs">AI jobs</button>
+        <button class="nav" data-view="designs">Designs</button>
+      </nav>
+      <div class="sidebar-foot">
+        <div id="admin-email" class="muted small"></div>
+        <button id="logout" class="btn ghost small">Sign out</button>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="topbar">
+        <h2 id="view-title">Overview</h2>
+        <button id="refresh" class="btn ghost small">Refresh</button>
+      </header>
+      <div id="banner" class="banner" hidden></div>
+
+      <section id="view-overview" class="view">
+        <div class="grid metrics" id="metrics"></div>
+        <h3>AI services</h3>
+        <div class="grid ai" id="ai-status"></div>
+        <p class="muted small">AI keys are set in backend/.env (REPLICATE_API_TOKEN, ANTHROPIC_API_KEY) and need a server restart.
+          "Preview" means sample images are returned instead of AI renders; "Off" means the feature reports it is unavailable.</p>
+      </section>
+
+      <section id="view-orders" class="view" hidden>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Order</th><th>Client</th><th>Design</th><th>Quote</th><th>Payment</th><th>Status</th><th>Placed</th><th></th></tr></thead>
+          <tbody id="orders-body"></tbody>
+        </table></div>
+      </section>
+
+      <section id="view-users" class="view" hidden>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Tier</th><th>Credits</th><th>Joined</th><th></th></tr></thead>
+          <tbody id="users-body"></tbody>
+        </table></div>
+      </section>
+
+      <section id="view-jobs" class="view" hidden>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Type</th><th>Client</th><th>Status</th><th>Stage</th><th>Mode</th><th>Created</th><th>Error</th></tr></thead>
+          <tbody id="jobs-body"></tbody>
+        </table></div>
+      </section>
+
+      <section id="view-designs" class="view" hidden>
+        <div class="grid designs" id="designs-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Order editor -->
+  <dialog id="order-dialog">
+    <form id="order-form" method="dialog">
+      <h3 id="order-dialog-title">Update order</h3>
+      <label>Status<select id="order-status"></select></label>
+      <label>Payment<select id="order-payment">
+        <option value="unpaid">Unpaid</option><option value="paid">Paid</option><option value="refunded">Refunded</option>
+      </select></label>
+      <label>Final price (USD)<input id="order-price" type="number" min="1" step="1"></label>
+      <label>Tracking number<input id="order-tracking" type="text" maxlength="80"></label>
+      <label>Note for the timeline<textarea id="order-note" maxlength="500" rows="3"></textarea></label>
+      <label class="check"><input id="order-notify" type="checkbox" checked> Email the client about a status change</label>
+      <div id="order-address" class="muted small"></div>
+      <p id="order-error" class="error" role="alert"></p>
+      <div class="actions">
+        <button type="button" class="btn ghost" id="order-cancel">Cancel</button>
+        <button type="submit" class="btn primary" id="order-save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="admin.js"></script>
+</body>
+</html>

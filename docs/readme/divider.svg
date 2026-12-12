@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="24" viewBox="0 0 1200 24" role="img" aria-label="">
+  <defs>
+    <linearGradient id="g" x1="0" x2="1">
+      <stop offset="0" stop-color="#D4AF37" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#D4AF37" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#D4AF37" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" x2="1">
+      <stop offset="0" stop-color="#FFF3C4" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#FFF3C4"/>
+      <stop offset="1" stop-color="#FFF3C4" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="11.5" width="1200" height="1" fill="url(#g)"/>
+  <rect x="-200" y="11" width="200" height="2" fill="url(#shine)">
+    <animate attributeName="x" values="-200;1200" dur="4s" repeatCount="indefinite"/>
+  </rect>
+  <path d="M600 4 l3 6 6 2 -6 2 -3 6 -3 -6 -6 -2 6 -2z" fill="#E6CA65">
+    <animateTransform attributeName="transform" type="rotate" values="0 600 12;90 600 12;0 600 12" dur="4s" repeatCount="indefinite"/>
+  </path>
+</svg>

@@ -1,0 +1,55 @@
+{
+  "expo": {
+    "name": "VALOIR ATELIER",
+    "slug": "valoir-atelier",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/logo.jpg",
+    "scheme": "valoir",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/images/logo.jpg",
+      "resizeMode": "contain",
+      "backgroundColor": "#0A0A0B"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.valoir.atelier",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/logo.jpg",
+        "backgroundColor": "#0A0A0B"
+      },
+      "package": "com.valoir.atelier",
+      "permissions": [
+        "CAMERA"
+      ]
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/images/logo.jpg"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "VALOIR uses your photos to create designs from inspiration, fabric swatches, your wardrobe and virtual try-ons.",
+          "cameraPermission": "VALOIR uses the camera to photograph outfits, fabrics and yourself for virtual try-on."
+        }
+      ]
+    ],
+    "description": "Design bespoke couture with AI, try it on virtually, and commission it from the atelier.",
+    "experiments": {
+      "baseUrl": "/app",
+      "typedRoutes": false
+    }
+  }
+}
